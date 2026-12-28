@@ -20,6 +20,7 @@
       <button class="tab active" data-view="home">Inicio</button>
       <button class="tab" data-view="products">Productos</button>
       <button class="tab" data-view="shopping">Compras</button>
+      <button class="tab" data-view="recipes">Recetas</button>
     </nav>
 
     <section id="home" class="view">
@@ -56,6 +57,12 @@
       <form id="shoppingForm" class="inline-form"><input id="shoppingInput" placeholder="¿Qué necesitas comprar?" required><button class="primary">＋</button></form>
       <div id="shoppingList" class="stack empty">Tu lista está vacía.</div>
     </section>
+
+    <section id="recipes" class="view hidden">
+      <div class="section-head"><div><span class="eyebrow">COCINÁ CON LO QUE TENÉS</span><h2>Mis recetas</h2><p class="muted">Creá tus recetas con ingredientes, cantidades y porciones.</p></div><button class="primary" id="addRecipe">＋ Crear</button></div>
+      <div class="search-wrap"><span>🔎</span><input id="recipeSearch" type="search" placeholder="Buscar receta..."></div>
+      <div id="recipeList" class="stack empty" style="margin-top:12px">Todavía no creaste recetas.</div>
+    </section>
   </main>
 
   <button class="scan-fab" id="scanOpen" aria-label="Escanear código QR">▦ <span>Escanear QR</span></button>
@@ -88,6 +95,20 @@
       <button class="secondary full" data-close="scannerDialog">Cerrar escáner</button>
     </div>
   </dialog>
+
+  <dialog id="recipeDialog">
+    <form id="recipeForm" class="dialog-card">
+      <div class="dialog-head"><div><span class="eyebrow">TU RECETARIO</span><h2 id="recipeDialogTitle">Nueva receta</h2></div><button type="button" class="close" data-close="recipeDialog">✕</button></div>
+      <input type="hidden" id="recipeId">
+      <label>Nombre<input id="rName" required maxlength="80" placeholder="Ej. Tarta de verduras"></label>
+      <div class="two-col"><label>Porciones<input id="rServings" type="number" min="1" value="4" required></label><label>Tiempo<input id="rTime" placeholder="Ej. 35 minutos"></label></div>
+      <label>Descripción<textarea id="rDescription" rows="2" placeholder="Una breve descripción"></textarea></label>
+      <label>Ingredientes <small>Uno por línea: nombre | cantidad | unidad. Ej.: Harina | 250 | g</small><textarea id="rIngredients" rows="6" required placeholder="Harina | 250 | g&#10;Huevos | 2 | unidades&#10;Leche | 200 | ml"></textarea></label>
+      <label>Preparación <small>Escribí cada paso en una línea.</small><textarea id="rSteps" rows="5" required placeholder="Mezclá los ingredientes.&#10;Cociná hasta que esté listo."></textarea></label>
+      <div class="dialog-actions"><button type="button" class="secondary" data-close="recipeDialog">Cancelar</button><button class="primary">Guardar receta</button></div>
+    </form>
+  </dialog>
+  <dialog id="recipeDetailDialog"><div class="dialog-card"><div class="dialog-head"><div><span class="eyebrow">DETALLE DE RECETA</span><h2 id="detailRecipeName">Receta</h2></div><button class="close" data-close="recipeDetailDialog">✕</button></div><div id="recipeDetail"></div></div></dialog>
 
   <div id="toast" role="status" aria-live="polite"></div>
   <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
