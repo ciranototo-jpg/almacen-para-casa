@@ -1,0 +1,9 @@
+{
+  "name": "Almacén de Casa",
+  "short_name": "Almacén",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#f4f7f5",
+  "theme_color": "#176b55",
+  "description": "Organiza los productos de tu casa."
+}

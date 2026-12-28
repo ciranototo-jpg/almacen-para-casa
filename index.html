@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#176b55">
+  <meta name="description" content="Organiza los productos, el stock y las compras de tu casa.">
+  <link rel="manifest" href="manifest.json">
+  <link rel="stylesheet" href="styles.css">
+  <title>Almacén de Casa</title>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand-mark">🏡</div>
+    <div><h1>Almacén de Casa</h1><p>Todo lo que tienes en casa, organizado.</p></div>
+  </header>
+
+  <main>
+    <nav class="tabs" aria-label="Secciones">
+      <button class="tab active" data-view="home">Inicio</button>
+      <button class="tab" data-view="products">Productos</button>
+      <button class="tab" data-view="shopping">Compras</button>
+    </nav>
+
+    <section id="home" class="view">
+      <div class="welcome">
+        <div><span class="eyebrow">TU CASA, EN ORDEN</span><h2>¡Hola! 👋</h2><p>Este es el resumen de tu almacén.</p></div>
+        <button class="primary" id="homeAdd">＋ Agregar</button>
+      </div>
+      <div class="stats">
+        <article class="stat"><span>📦</span><strong id="totalCount">0</strong><small>Productos</small></article>
+        <article class="stat"><span>⚠️</span><strong id="lowCount">0</strong><small>Stock bajo</small></article>
+        <article class="stat"><span>📅</span><strong id="expiryCount">0</strong><small>Por vencer</small></article>
+      </div>
+      <div class="section-head"><h3>Atención necesaria</h3><button class="text-btn" id="seeProducts">Ver productos</button></div>
+      <div id="alerts" class="stack empty">Todavía no hay avisos.</div>
+      <div class="tip">💡 <b>Consejo:</b> escanea el QR de un producto para cargarlo más rápido.</div>
+    </section>
+
+    <section id="products" class="view hidden">
+      <div class="section-head"><div><span class="eyebrow">TU INVENTARIO</span><h2>Productos</h2></div><button class="primary" id="addProduct">＋ Agregar</button></div>
+      <div class="search-wrap"><span>🔎</span><input id="search" type="search" placeholder="Buscar producto..."></div>
+      <div class="filters" id="filters">
+        <button class="chip selected" data-category="Todos">Todos</button>
+        <button class="chip" data-category="Alimentos">Alimentos</button>
+        <button class="chip" data-category="Bebidas">Bebidas</button>
+        <button class="chip" data-category="Limpieza">Limpieza</button>
+        <button class="chip" data-category="Higiene">Higiene</button>
+        <button class="chip" data-category="Otros">Otros</button>
+      </div>
+      <div id="productList" class="stack empty">Todavía no agregaste productos.</div>
+    </section>
+
+    <section id="shopping" class="view hidden">
+      <div class="section-head"><div><span class="eyebrow">LO QUE HACE FALTA</span><h2>Lista de compras</h2></div></div>
+      <form id="shoppingForm" class="inline-form"><input id="shoppingInput" placeholder="¿Qué necesitas comprar?" required><button class="primary">＋</button></form>
+      <div id="shoppingList" class="stack empty">Tu lista está vacía.</div>
+    </section>
+  </main>
+
+  <button class="scan-fab" id="scanOpen" aria-label="Escanear código QR">▦ <span>Escanear QR</span></button>
+
+  <dialog id="productDialog">
+    <form id="productForm" class="dialog-card">
+      <div class="dialog-head"><div><span class="eyebrow">INVENTARIO</span><h2 id="dialogTitle">Nuevo producto</h2></div><button type="button" class="close" data-close="productDialog">✕</button></div>
+      <input type="hidden" id="productId">
+      <label>Nombre del producto<input id="pName" required maxlength="70" placeholder="Ej. Arroz"></label>
+      <div class="two-col">
+        <label>Cantidad<input id="pQty" type="number" min="0" step="any" value="1" required></label>
+        <label>Unidad<select id="pUnit"><option>unidades</option><option>paquetes</option><option>kg</option><option>g</option><option>litros</option><option>ml</option><option>cajas</option></select></label>
+      </div>
+      <div class="two-col">
+        <label>Stock mínimo<input id="pMin" type="number" min="0" step="any" value="1"></label>
+        <label>Categoría<select id="pCategory"><option>Alimentos</option><option>Bebidas</option><option>Limpieza</option><option>Higiene</option><option>Otros</option></select></label>
+      </div>
+      <label>Fecha de vencimiento (opcional)<input id="pExpiry" type="date"></label>
+      <label>Notas (opcional)<textarea id="pNotes" rows="2" placeholder="Marca, ubicación, detalles..."></textarea></label>
+      <div class="dialog-actions"><button type="button" class="secondary" data-close="productDialog">Cancelar</button><button class="primary">Guardar producto</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="scannerDialog">
+    <div class="dialog-card">
+      <div class="dialog-head"><div><span class="eyebrow">CÁMARA DEL CELULAR</span><h2>Escanear QR</h2></div><button class="close" data-close="scannerDialog">✕</button></div>
+      <p class="muted">Permite el acceso a la cámara y apunta al código QR.</p>
+      <div id="reader"></div>
+      <p id="scanStatus" class="scan-status">Preparando cámara…</p>
+      <button class="secondary full" data-close="scannerDialog">Cerrar escáner</button>
+    </div>
+  </dialog>
+
+  <div id="toast" role="status" aria-live="polite"></div>
+  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
