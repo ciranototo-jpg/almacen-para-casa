@@ -1,7 +1,6 @@
-
 'use strict';
 
-// ALMACÉN DE CASA - versión corregida
+// ALMACÉN DE CASA
 
 const $ = id => document.getElementById(id);
 
@@ -71,14 +70,14 @@ document.querySelectorAll('.tab').forEach(button => {
   button.addEventListener('click', () => showView(button.dataset.view));
 });
 
-$('homeAdd').addEventListener('click', () => openProduct());
-$('addProduct').addEventListener('click', () => openProduct());
-$('seeProducts').addEventListener('click', () => showView('products'));
+$('homeAdd')?.addEventListener('click', () => openProduct());
+$('addProduct')?.addEventListener('click', () => openProduct());
+$('seeProducts')?.addEventListener('click', () => showView('products'));
 
 // PRODUCTOS
 
 function openProduct(product = null) {
-  $('productForm').reset();
+  $('productForm')?.reset();
 
   $('productId').value = product?.id || '';
   $('dialogTitle').textContent = product ? 'Editar producto' : 'Nuevo producto';
@@ -91,10 +90,10 @@ function openProduct(product = null) {
   $('pExpiry').value = product?.expiry || '';
   $('pNotes').value = product?.notes || '';
 
-  $('productDialog').showModal();
+  $('productDialog')?.showModal();
 }
 
-$('productForm').addEventListener('submit', event => {
+$('productForm')?.addEventListener('submit', event => {
   event.preventDefault();
 
   const id = $('productId').value;
@@ -122,7 +121,7 @@ $('productForm').addEventListener('submit', event => {
   }
 
   save();
-  $('productDialog').close();
+  $('productDialog')?.close();
   render();
   toast(id ? 'Producto actualizado' : 'Producto agregado');
 });
@@ -138,7 +137,7 @@ function dateStatus(date) {
 }
 
 function renderProducts() {
-  const query = $('search').value.toLowerCase();
+  const query = ($('search')?.value || '').toLowerCase();
 
   const list = products.filter(product =>
     (activeCategory === 'Todos' || product.category === activeCategory) &&
@@ -239,9 +238,9 @@ function render() {
   renderRecipes();
 }
 
-$('search').addEventListener('input', renderProducts);
+$('search')?.addEventListener('input', renderProducts);
 
-$('filters').addEventListener('click', event => {
+$('filters')?.addEventListener('click', event => {
   const button = event.target.closest('[data-category]');
   if (!button) return;
 
@@ -274,7 +273,7 @@ function renderShopping() {
     : 'Tu lista está vacía.';
 }
 
-$('shoppingForm').addEventListener('submit', event => {
+$('shoppingForm')?.addEventListener('submit', event => {
   event.preventDefault();
 
   const name = $('shoppingInput').value.trim();
@@ -355,7 +354,7 @@ async function stopScanner() {
   scanLock = false;
 }
 
-$('scanOpen').addEventListener('click', async () => {
+$('scanOpen')?.addEventListener('click', async () => {
   if (!window.isSecureContext) {
     toast('Necesitás abrir la página con HTTPS para usar la cámara.');
     return;
@@ -366,7 +365,7 @@ $('scanOpen').addEventListener('click', async () => {
     return;
   }
 
-  $('scannerDialog').showModal();
+  $('scannerDialog')?.showModal();
   $('scanStatus').textContent = 'Solicitando permiso de cámara...';
 
   scanner = new Html5Qrcode('reader');
@@ -385,7 +384,7 @@ $('scanOpen').addEventListener('click', async () => {
         $('scanStatus').textContent = '¡Código leído!';
 
         await stopScanner();
-        $('scannerDialog').close();
+        $('scannerDialog')?.close();
 
         handleQR(decoded);
       },
@@ -393,7 +392,7 @@ $('scanOpen').addEventListener('click', async () => {
     );
 
     $('scanStatus').textContent = 'Apuntá la cámara al código QR.';
-  } catch (error) {
+  } catch {
     $('scanStatus').textContent =
       'No se pudo iniciar la cámara. Revisá los permisos del navegador.';
 
@@ -402,7 +401,7 @@ $('scanOpen').addEventListener('click', async () => {
   }
 });
 
-$('scannerDialog').addEventListener('close', stopScanner);
+$('scannerDialog')?.addEventListener('close', stopScanner);
 
 function handleQR(raw) {
   const data = raw.trim();
@@ -444,7 +443,7 @@ function handleQR(raw) {
 // RECETAS
 
 function openRecipeForm(recipe = null) {
-  $('recipeForm').reset();
+  $('recipeForm')?.reset();
 
   $('recipeId').value = recipe?.id || '';
   $('recipeDialogTitle').textContent =
@@ -465,12 +464,12 @@ function openRecipeForm(recipe = null) {
     ? recipe.steps.join('\n')
     : '';
 
-  $('recipeDialog').showModal();
+  $('recipeDialog')?.showModal();
 }
 
-$('addRecipe').addEventListener('click', () => openRecipeForm());
+$('addRecipe')?.addEventListener('click', () => openRecipeForm());
 
-$('recipeForm').addEventListener('submit', event => {
+$('recipeForm')?.addEventListener('submit', event => {
   event.preventDefault();
 
   const ingredients = $('rIngredients').value
@@ -526,14 +525,14 @@ $('recipeForm').addEventListener('submit', event => {
   }
 
   save();
-  $('recipeDialog').close();
+  $('recipeDialog')?.close();
   renderRecipes();
 
   toast(id ? 'Receta actualizada' : 'Receta guardada');
 });
 
 function renderRecipes() {
-  const query = $('recipeSearch').value.toLowerCase();
+  const query = ($('recipeSearch')?.value || '').toLowerCase();
 
   const list = recipes.filter(recipe =>
     recipe.name.toLowerCase().includes(query)
@@ -562,10 +561,10 @@ function renderRecipes() {
           </div>
         </article>
       `).join('')
-    : 'Todavía no hay recetas. Tocá Crear para agregar la primera.';
+    : 'Todavía no hay recetas. Tocá + Crear para agregar la primera.';
 }
 
-$('recipeSearch').addEventListener('input', renderRecipes);
+$('recipeSearch')?.addEventListener('input', renderRecipes);
 
 function showRecipeDetail(id) {
   const recipe = recipes.find(r => r.id === id);
@@ -613,7 +612,7 @@ function showRecipeDetail(id) {
     </button>
   `;
 
-  $('recipeMissing').addEventListener('click', () => {
+  $('recipeMissing')?.addEventListener('click', () => {
     let added = 0;
 
     recipe.ingredients.forEach(ingredient => {
@@ -639,14 +638,14 @@ function showRecipeDetail(id) {
 
     save();
     renderShopping();
-    $('recipeDetailDialog').close();
+    $('recipeDetailDialog')?.close();
 
     toast(added
       ? `${added} ingrediente(s) agregados a Compras`
       : 'No hay ingredientes faltantes');
   });
 
-  $('recipeDetailDialog').showModal();
+  $('recipeDetailDialog')?.showModal();
 }
 
 // ACCIONES DE RECETAS
