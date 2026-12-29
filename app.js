@@ -1,41 +1,33 @@
-const $=id=>document.getElementById(id);
-const STORE='almacen_casa_web_v1';
-let products=JSON.parse(localStorage.getItem(STORE+'_products')||'[]');
-let shopping=JSON.parse(localStorage.getItem(STORE+'_shopping')||'[]');
-let activeCategory='Todos', scanner=null, scanLock=false;
-const RECIPE_STORE=STORE+'_recipes';
-let recipes=JSON.parse(localStorage.getItem(RECIPE_STORE)||'[]');
-const save=()=>{localStorage.setItem(STORE+'_products',JSON.stringify(products));localStorage.setItem(STORE+'_shopping',JSON.stringify(shopping));localStorage.setItem(RECIPE_STORE,JSON.stringify(recipes));};
-const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-function toast(msg){$('toast').textContent=msg;$('toast').classList.add('show');setTimeout(()=>$('toast').classList.remove('show'),2300)}
-function showView(view){document.querySelectorAll('.view').forEach(v=>v.classList.toggle('hidden',v.id!==view));document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.view===view));}
-document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>showView(b.dataset.view));
-$('homeAdd').onclick=$('addProduct').onclick=()=>openProduct();
-$('seeProducts').onclick=()=>showView('products');
-function openProduct(p=null){$('productForm').reset();$('productId').value=p?.id||'';$('dialogTitle').textContent=p?'Editar producto':'Nuevo producto';$('pName').value=p?.name||'';$('pQty').value=p?.qty??1;$('pUnit').value=p?.unit||'unidades';$('pMin').value=p?.min??1;$('pCategory').value=p?.category||'Alimentos';$('pExpiry').value=p?.expiry||'';$('pNotes').value=p?.notes||'';$('productDialog').showModal();}
-$('productForm').onsubmit=e=>{e.preventDefault();const id=$('productId').value;const p={id:id||crypto.randomUUID(),name:$('pName').value.trim(),qty:Number($('pQty').value),unit:$('pUnit').value,min:Number($('pMin').value||0),category:$('pCategory').value,expiry:$('pExpiry').value,notes:$('pNotes').value.trim()};if(id)products=products.map(x=>x.id===id?p:x);else products.push(p);save();$('productDialog').close();render();toast(id?'Producto actualizado':'Producto agregado');};
-function dateStatus(date){if(!date)return null;const today=new Date();today.setHours(0,0,0,0);const d=new Date(date+'T00:00:00');return Math.ceil((d-today)/86400000);}
-function renderProducts(){const q=$('search').value.toLowerCase();const list=products.filter(p=>(activeCategory==='Todos'||p.category===activeCategory)&&p.name.toLowerCase().includes(q));$('productList').classList.toggle('empty',!list.length);$('productList').innerHTML=list.length?list.map(p=>{const low=p.qty<=p.min,days=dateStatus(p.expiry);let tag=low?'<span class="pill warn">Stock bajo</span>':'';if(days!==null&&days<=7)tag+=`<span class="pill ${days<0?'danger':'warn'}">${days<0?'Vencido':days===0?'Vence hoy':`Vence en ${days} días`}</span>`;return `<article class="product-card"><div class="product-main"><strong>${esc(p.name)}</strong><div class="product-meta">${esc(p.category)} · ${p.qty} ${esc(p.unit)}${p.expiry?' · Vence: '+esc(p.expiry):''}</div>${tag}</div><div class="card-actions"><button class="icon-btn" data-edit="${p.id}" aria-label="Editar">✏️</button><button class="icon-btn" data-delete="${p.id}" aria-label="Eliminar">🗑️</button></div></article>`}).join(''):'No se encontraron productos.';}
-function renderAlerts(){const alerts=[];products.forEach(p=>{if(p.qty<=p.min)alerts.push({text:`${p.name}: quedan ${p.qty} ${p.unit}`,type:'Stock bajo'});const d=dateStatus(p.expiry);if(d!==null&&d<=7)alerts.push({text:`${p.name}: ${d<0?'está vencido':d===0?'vence hoy':`vence en ${d} días`}`,type:'Vencimiento'});});$('alerts').classList.toggle('empty',!alerts.length);$('alerts').innerHTML=alerts.length?alerts.map(a=>`<div class="alert-card"><div><strong>${esc(a.type)}</strong><div class="product-meta">${esc(a.text)}</div></div><span>⚠️</span></div>`).join(''):'Todavía no hay avisos.';}
-function renderShopping(){$('shoppingList').classList.toggle('empty',!shopping.length);$('shoppingList').innerHTML=shopping.length?shopping.map(x=>`<div class="shopping-item ${x.done?'done':''}"><label><input type="checkbox" data-check="${x.id}" ${x.done?'checked':''}><span class="item-name">${esc(x.name)}</span></label><button class="icon-btn" data-remove="${x.id}">✕</button></div>`).join(''):'Tu lista está vacía.';}
-function render(){$('totalCount').textContent=products.length;$('lowCount').textContent=products.filter(p=>p.qty<=p.min).length;$('expiryCount').textContent=products.filter(p=>{const d=dateStatus(p.expiry);return d!==null&&d<=7}).length;renderProducts();renderAlerts();renderShopping();}
-$('search').oninput=renderProducts;
-$('filters').onclick=e=>{const b=e.target.closest('[data-category]');if(!b)return;activeCategory=b.dataset.category;document.querySelectorAll('.chip').forEach(x=>x.classList.toggle('selected',x===b));renderProducts();};
-document.addEventListener('click',e=>{const edit=e.target.closest('[data-edit]'),del=e.target.closest('[data-delete]'),check=e.target.closest('[data-check]'),remove=e.target.closest('[data-remove]');if(edit){const p=products.find(x=>x.id===edit.dataset.edit);openProduct(p)}if(del&&confirm('¿Eliminar este producto?')){products=products.filter(x=>x.id!==del.dataset.delete);save();render();toast('Producto eliminado')}if(check){const x=shopping.find(x=>x.id===check.dataset.check);if(x)x.done=check.checked;save();renderShopping()}if(remove){shopping=shopping.filter(x=>x.id!==remove.dataset.remove);save();renderShopping()}});
-$('shoppingForm').onsubmit=e=>{e.preventDefault();const name=$('shoppingInput').value.trim();if(!name)return;shopping.push({id:crypto.randomUUID(),name,done:false});$('shoppingInput').value='';save();renderShopping();};
-document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>{const d=$(b.dataset.close);if(d.open)d.close();});
-async function stopScanner(){if(scanner){try{await scanner.stop();}catch{}try{scanner.clear();}catch{}scanner=null;}scanLock=false;}
-$('scanOpen').onclick=async()=>{if(!window.isSecureContext){toast('Para usar la cámara, abre la web mediante un enlace HTTPS.');return;}if(!window.Html5Qrcode){toast('No se pudo cargar el lector QR. Revisa tu conexión.');return;}$('scannerDialog').showModal();$('scanStatus').textContent='Solicitando permiso de cámara…';scanner=new Html5Qrcode('reader');try{await scanner.start({facingMode:'environment'},{fps:10,qrbox:{width:230,height:230}},async decoded=>{if(scanLock)return;scanLock=true;$('scanStatus').textContent='¡Código leído!';await stopScanner();$('scannerDialog').close();handleQR(decoded);},()=>{});$('scanStatus').textContent='Apunta la cámara al código QR.';}catch(err){$('scanStatus').textContent='No se pudo iniciar la cámara. Revisa los permisos del navegador.';toast('No se pudo acceder a la cámara');}};
-$('scannerDialog').addEventListener('close',stopScanner);
-function handleQR(raw){let data=raw.trim();try{const obj=JSON.parse(data);if(obj&&typeof obj==='object'){const name=obj.name||obj.nombre||obj.producto;if(name){openProduct({name:String(name),qty:Number(obj.qty??obj.cantidad??1),unit:obj.unit||obj.unidad||'unidades',min:Number(obj.min??1),category:obj.category||obj.categoria||'Otros',expiry:obj.expiry||obj.vencimiento||'',notes:obj.notes||obj.notas||''});toast('Datos del QR cargados; revisa y guarda');return;}}}catch{}openProduct({name:data.slice(0,70),qty:1,unit:'unidades',min:1,category:'Otros'});toast('Texto del QR cargado como nombre; revisa y guarda');}
-// Recetas personalizadas: se guardan en este dispositivo.
-function openRecipeForm(recipe=null){$('recipeForm').reset();$('recipeId').value=recipe?.id||'';$('recipeDialogTitle').textContent=recipe?'Editar receta':'Nueva receta';$('rName').value=recipe?.name||'';$('rServings').value=recipe?.servings||4;$('rTime').value=recipe?.time||'';$('rDescription').value=recipe?.description||'';$('rIngredients').value=recipe?recipe.ingredients.map(i=>`${i.name} | ${i.qty} | ${i.unit}`).join('\n'):'';$('rSteps').value=recipe?recipe.steps.join('\n'):'';$('recipeDialog').showModal();}
-$('addRecipe').onclick=()=>openRecipeForm();
-$('recipeForm').onsubmit=e=>{e.preventDefault();const ingredients=$('rIngredients').value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean).map(line=>{const a=line.split('|').map(x=>x.trim());return {name:a[0],qty:Number(a[1]),unit:a[2]||'unidades'};});if(!ingredients.length||ingredients.some(i=>!i.name||!Number.isFinite(i.qty)||i.qty<=0)){toast('Revisá los ingredientes: nombre | cantidad | unidad');return;}const steps=$('rSteps').value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);if(!steps.length){toast('Agregá al menos un paso de preparación');return;}const id=$('recipeId').value;const item={id:id||crypto.randomUUID(),name:$('rName').value.trim(),servings:Number($('rServings').value),time:$('rTime').value.trim(),description:$('rDescription').value.trim(),ingredients,steps};if(id)recipes=recipes.map(r=>r.id===id?item:r);else recipes.push(item);save();$('recipeDialog').close();renderRecipes();toast(id?'Receta actualizada':'Receta guardada');};
-function renderRecipes(){const q=($('recipeSearch')?.value||'').toLowerCase();const list=recipes.filter(r=>r.name.toLowerCase().includes(q));$('recipeList').classList.toggle('empty',!list.length);$('recipeList').innerHTML=list.length?list.map(r=>`<article class="product-card"><div class="product-main"><strong>🍲 ${esc(r.name)}</strong><div class="product-meta">${r.servings} porciones · ${r.ingredients.length} ingredientes${r.time?' · '+esc(r.time):''}</div><div class="product-meta">${esc(r.description||'Receta casera')}</div></div><div class="card-actions"><button class="icon-btn" data-recipe-open="${r.id}">Ver</button><button class="icon-btn" data-recipe-edit="${r.id}" aria-label="Editar">✏️</button><button class="icon-btn" data-recipe-delete="${r.id}" aria-label="Eliminar">🗑️</button></div></article>`).join(''):'Todavía no hay recetas. Tocá “Crear” para agregar la primera.';}
-function showRecipeDetail(id){const r=recipes.find(x=>x.id===id);if(!r)return;const rows=r.ingredients.map(i=>{const found=products.find(p=>p.name.toLowerCase().trim()===i.name.toLowerCase().trim()&&p.qty>0);return `<div class="recipe-ingredient"><span><b>${esc(i.name)}</b><small>${i.qty} ${esc(i.unit)}</small></span><span class="pill ${found?'':'warn'}">${found?'Lo tenés':'Te falta'}</span></div>`}).join('');$('detailRecipeName').textContent=r.name;$('recipeDetail').innerHTML=`<p class="muted">${esc(r.description||'')} · ${r.servings} porciones ${r.time?'· '+esc(r.time):''}</p><div class="section-head"><h3>Ingredientes</h3></div>${rows}<div class="section-head"><h3>Preparación</h3></div><ol class="recipe-steps">${r.steps.map(s=>`<li>${esc(s)}</li>`).join('')}</ol><button class="primary full" id="recipeMissing">Agregar faltantes a Compras</button>`;$('recipeMissing').onclick=()=>{let added=0;r.ingredients.forEach(i=>{const found=products.find(p=>p.name.toLowerCase().trim()===i.name.toLowerCase().trim()&&p.qty>0);const already=shopping.some(x=>x.name.toLowerCase()===i.name.toLowerCase());if(!found&&!already){shopping.push({id:crypto.randomUUID(),name:`${i.name} (${i.qty} ${i.unit})`,done:false});added++;}});save();renderShopping();$('recipeDetailDialog').close();toast(added?`${added} ingrediente(s) agregados a Compras`:'No hay ingredientes faltantes');};$('recipeDetailDialog').showModal();}
-$('recipeSearch').oninput=renderRecipes;
-document.addEventListener('click',e=>{const open=e.target.closest('[data-recipe-open]'),edit=e.target.closest('[data-recipe-edit]'),del=e.target.closest('[data-recipe-delete]');if(open)showRecipeDetail(open.dataset.recipeOpen);if(edit){const r=recipes.find(x=>x.id===edit.dataset.recipeEdit);if(r)openRecipeForm(r);}if(del&&confirm('¿Eliminar esta receta?')){recipes=recipes.filter(r=>r.id!==del.dataset.recipeDelete);save();renderRecipes();toast('Receta eliminada');}});
 
-if('serviceWorker' in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
-render();
+$('scanOpen').onclick=async()=>{
+  if(!window.isSecureContext){
+    toast('Para usar la cámara, abre la web mediante un enlace HTTPS.');
+    return;
+  }
+  if(!window.Html5Qrcode){
+    toast('No se pudo cargar el lector QR. Revisa tu conexión.');
+    return;
+  }
+  $('scannerDialog').showModal();
+  $('scanStatus').textContent='Solicitando permiso de cámara…';
+  scanner=new Html5Qrcode('reader');
+  try{
+    await scanner.start(
+      {facingMode:'environment'},
+      {fps:10,qrbox:{width:230,height:230}},
+      async decoded=>{
+        if(scanLock)return;
+        scanLock=true;
+        $('scanStatus').textContent='¡Código leído!';
+        await stopScanner();
+        $('scannerDialog').close();
+        handleQR(decoded);
+      },
+      ()=>{}
+    );
+    $('scanStatus').textContent='Apunta la cámara al código QR.';
+  }catch(err){
+    $('scanStatus').textContent='No se pudo iniciar la cámara. Revisa los permisos del navegador.';
+    toast('No se pudo acceder a la cámara');
+  }
+};
